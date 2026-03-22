@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sales Reference</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3248;
+      --accent: #4f8ef7;
+      --green: #3ecf8e;
+      --red: #f76f6f;
+      --yellow: #f7c94f;
+      --text: #e4e7f0;
+      --text-dim: #7a80a0;
+      --radius: 12px;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+
+    /* ── Search ── */
+    .search-wrap { position: relative; }
+    #search {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 16px;
+      padding: 10px 40px 10px 14px;
+      outline: none;
+    }
+    #search:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-dim); font-size: 18px;
+      cursor: pointer; display: none;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex; gap: 8px; padding: 14px 20px 0;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Content ── */
+    .content { padding: 16px 20px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .card.hidden { display: none; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-header:hover { background: var(--surface2); }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag-objection { background: rgba(247,111,111,0.15); color: var(--red); }
+    .tag-script { background: rgba(79,142,247,0.15); color: var(--accent); }
+    .tag-info { background: rgba(247,201,79,0.15); color: var(--yellow); }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .card-chevron {
+      color: var(--text-dim);
+      font-size: 18px;
+      transition: transform 0.2s;
+    }
+    .card.open .card-chevron { transform: rotate(180deg); }
+
+    .card-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .card.open .card-body { display: block; }
+
+    .card-body p {
+      color: var(--text);
+      line-height: 1.65;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+    .card-body .note {
+      color: var(--text-dim);
+      font-size: 13px;
+      font-style: italic;
+      margin-top: 8px;
+    }
+
+    /* ── Script page ── */
+    .script-block {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .script-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      color: var(--text-dim);
+      padding: 40px 20px;
+      font-size: 15px;
+    }
+
+    /* ── Quick copy ── */
+    .copy-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-dim);
+      font-size: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+    /* ── Section header ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 20px 0 8px;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    mark {
+      background: rgba(247,201,79,0.3);
+      color: var(--yellow);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📋 Sales Reference</h1>
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Search objections, scripts..." autocomplete="off" />
+    <button class="search-clear" id="search-clear">✕</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="all">All</div>
+  <div class="tab" data-tab="objection">Objections</div>
+  <div class="tab" data-tab="script">Script</div>
+  <div class="tab" data-tab="info">Info</div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const DATA = [
+  // ── SCRIPT ──
+  {
+    id: 'intro',
+    type: 'script',
+    title: 'Opening Script',
+    keywords: ['intro', 'open', 'start', 'hello', 'hi'],
+    content: `Hi ___, this is [Your Name]. I'm calling in regards to the request you made for life insurance programs. When you made this request were you looking to start or add coverage?`,
+    note: 'This request came from state regulated websites — e.g. if they checked a box on a website or showed interest on Facebook.'
+  },
+  {
+    id: 'where-number',
+    type: 'script',
+    title: 'Where I Got Their Number',
+    keywords: ['number', 'where', 'list', 'how did you get'],
+    content: `This request came from state regulated websites — for example if you checked a little box at the bottom of the website or even if you showed interest on Facebook. So were you looking to start or add coverage?`
+  },
+
+  // ── OBJECTIONS ──
+  {
+    id: 'happy-coverage',
+    type: 'objection',
+    title: 'I\'m happy with my coverage already',
+    keywords: ['happy', 'coverage', 'already have', 'satisfied'],
+    content: `I understand most people are happy with their current policies. Logically it makes sense to get a second opinion. Would you agree sir/mam?\n\nWhat I can do is a quick policy review — no changes unless it makes sense for you. I'll just see if we can find you better protection or savings with the top carriers I work with. Does that sound fair?`
+  },
+  {
+    id: 'too-expensive',
+    type: 'objection',
+    title: 'It\'s too expensive',
+    keywords: ['expensive', 'afford', 'money', 'cost', 'price', 'budget', 'cheap'],
+    content: `No worries. I actually work with clients who have social security, disability, fixed income, you name it. So it's my job to find coverage within your budget.`
+  },
+  {
+    id: 'not-worth-it',
+    type: 'objection',
+    title: 'I don\'t think it\'s worth it',
+    keywords: ['worth', 'value', 'point', 'why'],
+    content: `Ok and God forbid you pass away tomorrow — who will be stuck with the burden of those final expenses? Ok and don't you agree ___ is a whole lot better than nothing? You don't want ___ to have to set up a Go Fund Me or work extra hours/jobs to afford your final expenses right?`
+  },
+  {
+    id: 'have-policy',
+    type: 'objection',
+    title: 'I have a policy already',
+    keywords: ['have policy', 'already have', 'existing', 'current policy'],
+    content: `No problem at all. I'm not here to replace anything. I just want to make sure your current coverage is still the best option and that you're not getting overcharged. A lot of people qualify for a cheaper monthly premium without even realizing it.`
+  },
+  {
+    id: 'already-have-coverage',
+    type: 'objection',
+    title: 'I already have coverage',
+    keywords: ['already covered', 'have coverage', 'covered'],
+    content: `Do you remember roughly how much coverage you have or what your monthly rate is? Sometimes we can find the same or better coverage for less.`
+  },
+  {
+    id: 'happy-with-policy',
+    type: 'objection',
+    title: 'I have a policy I am happy with',
+    keywords: ['happy with policy', 'satisfied with policy', 'like my policy'],
+    content: `Ok then you must have filled out the form for more coverage or for a search for a better rate on your current policy. Which one was it?`
+  },
+  {
+    id: 'didnt-fill-form',
+    type: 'objection',
+    title: 'I didn\'t fill out a form',
+    keywords: ['form', 'didnt fill', 'signed up', 'request'],
+    content: `Ok well I assume you get a lot of calls regarding life insurance. Let me give you a free quote to see if we can get you approved — then you can do what you want with it. I just need to do my job here.`
+  },
+  {
+    id: 'work-insurance',
+    type: 'objection',
+    title: 'I have insurance from my work',
+    keywords: ['work insurance', 'employer', 'job', 'group', 'benefits'],
+    content: `As you know if you talk to HR, that policy does not follow you if you were to ever leave. My job is to give you a permanent policy that no one can take away from you.`
+  },
+  {
+    id: 'wrong-number',
+    type: 'objection',
+    title: 'Wrong number',
+    keywords: ['wrong number', 'wrong person', 'not me'],
+    content: `Oh okay, sorry about that — looks like the number may have been entered wrong in our system. Since I have you though, my name's [Your Name] — if God forbid something happened to you, will your family be ok financially?`
+  },
+  {
+    id: 'veterans',
+    type: 'objection',
+    title: 'I\'m a veteran / I have VA coverage',
+    keywords: ['veteran', 'va', 'military', 'army', 'navy', 'service'],
+    content: `After 9/11 and the Patriot Act, as you should know, veterans are only covered for $9,500 for the plot and headstone — and this is only covered if you pass away on the job. How likely do you think it is that you will pass on the job?\n\nEveryone knows those policies don't follow you outside of work.`
+  },
+  {
+    id: 'scam',
+    type: 'objection',
+    title: 'This is a scam',
+    keywords: ['scam', 'fraud', 'fake', 'trust', 'legit'],
+    content: `I'm not a scammer sir/miss. I have your social. If I wanted to do something I would have used your social. You can call your bank today and easily verify your card information or bank.`
+  },
+  {
+    id: 'spouse',
+    type: 'objection',
+    title: 'I won\'t do this without my wife/husband/son/daughter',
+    keywords: ['wife', 'husband', 'spouse', 'son', 'daughter', 'partner', 'family decision'],
+    content: `I completely understand — the beauty is I'm sure he/she wouldn't be mad about you leaving him/her thousands of dollars, right? And actually neither you nor I can make this decision — the insurance company must — so we have to submit an application first. From there I will mail the policy packet directly to your house and you can sit down and go over the policy with your ___ . From there you have a 30-day free look period where you can add or remove more or less coverage.`
+  },
+  {
+    id: 'too-young',
+    type: 'objection',
+    title: 'I\'m too young',
+    keywords: ['young', 'too young', 'age', 'not old enough'],
+    content: `When you're younger, life insurance is much cheaper because you're a lower risk. Getting a policy now lets you lock in that low price for life, so it never goes up as you age. It's the best way to get the most coverage for the lowest cost.`
+  },
+  {
+    id: 'not-interested',
+    type: 'objection',
+    title: 'Not interested',
+    keywords: ['not interested', 'no thanks', 'dont want', 'pass'],
+    content: `I understand. Most people feel that way at first. Let me ask you this: if something happened tomorrow, who would have to come up with the money for your final expenses or any debts you leave behind?\n\n"Ok I understand — if something happened to you tomorrow, would your family be ok financially? My job is just to make sure they'd be protected no matter what."`
+  },
+  {
+    id: 'no-one-dont-care',
+    type: 'objection',
+    title: 'No one / I don\'t care',
+    keywords: ['no one', 'dont care', 'nobody', 'no family'],
+    content: `Totally understand. I'm not here to scare you or sell you something you don't want. My job is simply to make sure someone isn't stuck with bills they didn't expect. Even basic coverage prevents your family from being put in a tough spot. Do you want to see what that would look like for you?`
+  },
+  {
+    id: 'not-dying-soon',
+    type: 'objection',
+    title: 'I don\'t plan on dying anytime soon',
+    keywords: ['dying', 'not dying', 'healthy', 'wont die', 'plan'],
+    content: `You know what sir — I'm pretty sure anyone who has died didn't plan on dying. I believe that's why God put me on the phone with you today. I'm not confused on how important this is to you. What sounds good for you — a $1/day, $2/day, or $3/day plan?`
+  },
+  {
+    id: 'no-family',
+    type: 'objection',
+    title: 'I have no family',
+    keywords: ['no family', 'alone', 'single', 'no one'],
+    content: `Ok sir — if you had to name someone, who would it be? Perfect, we can go ahead and use them.`
+  },
+  {
+    id: 'not-interested-young',
+    type: 'objection',
+    title: 'Not interested (younger prospect)',
+    keywords: ['not interested young', 'young not interested'],
+    content: `I completely understand. The only reason I'm reaching out is because a lot of families are locking in coverage while they're still healthy and rates are low — it's just to protect loved ones. Would you be open to a quick free quote so you at least know what's available?`
+  },
+  {
+    id: 'too-young-alt',
+    type: 'objection',
+    title: 'Too young (alternative)',
+    keywords: ['young alternative'],
+    content: `I get that — no one likes thinking about this stuff early on. But life is unpredictable, tomorrow isn't guaranteed, and having coverage means your family would never have to worry about money if God forbid something happened to you.`
+  },
+
+  // ── INFO ──
+  {
+    id: 'what-is-life-insurance',
+    type: 'info',
+    title: 'What is Life Insurance?',
+    keywords: ['what is', 'explain', 'definition', 'how does it work'],
+    content: `If you die unexpectedly, your paycheck stops — but your family's bills don't.\n\nLife insurance gives your family money to cover everyday expenses like: rent or mortgage payments, groceries, utilities, car payments, childcare or school costs.\n\nLife insurance helps your loved ones avoid financial stress by covering: funeral and burial costs, credit cards, car loans or student loans, medical bills or other outstanding debts.`
+  },
+  {
+    id: 'death-can-happen',
+    type: 'info',
+    title: 'Death Can Happen Whenever',
+    keywords: ['death', 'anytime', 'unpredictable', 'sudden'],
+    content: `Death could potentially strike any person prematurely. When death takes a family provider, surviving family members suffer if they are left without adequate income. Life insurance pays death benefits and creates an instant estate, regardless of when death occurs.\n\nOn the other hand, when people face the prospect of outliving their income, annuities can generate a lifetime income stream to help solve or alleviate this problem.\n\nEliminating the possibility of an unplanned expense is arguably the most significant advantage of insurance contracts. Insurance also lessens the chance of the person suffering loss being required to pay entirely for a loss out of his funds, thereby allowing for better cash flow management and providing for better loss control.`
+  },
+];
+
+// ── State ──
+let currentTab = 'all';
+let searchQuery = '';
+
+// ── Render ──
+function render() {
+  const container = document.getElementById('content');
+  const query = searchQuery.toLowerCase().trim();
+
+  let filtered = DATA.filter(item => {
+    const matchesTab = currentTab === 'all' || item.type === currentTab;
+    if (!matchesTab) return false;
+    if (!query) return true;
+    return (
+      item.title.toLowerCase().includes(query) ||
+      item.content.toLowerCase().includes(query) ||
+      item.keywords.some(k => k.includes(query))
+    );
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty">No results for "${searchQuery}"</div>`;
+    return;
+  }
+
+  // Group by type when showing all
+  let html = '';
+  if (currentTab === 'all' && !query) {
+    const groups = [
+      { type: 'script', label: '📞 Script' },
+      { type: 'objection', label: '🛡️ Objections' },
+      { type: 'info', label: '📚 Reference Info' },
+    ];
+    groups.forEach(g => {
+      const items = filtered.filter(i => i.type === g.type);
+      if (!items.length) return;
+      html += `<div class="section-label">${g.label}</div>`;
+      items.forEach(item => { html += renderCard(item, query); });
+    });
+  } else {
+    filtered.forEach(item => { html += renderCard(item, query); });
+  }
+
+  container.innerHTML = html;
+  attachListeners();
+}
+
+function highlight(text, query) {
+  if (!query) return text.replace(/\n/g, '<br>');
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(/\n/g, '<br>').replace(new RegExp(escaped, 'gi'), m => `<mark>${m}</mark>`);
+}
+
+function tagHTML(type) {
+  const map = {
+    objection: ['tag-objection', '🛡️ Objection'],
+    script: ['tag-script', '📞 Script'],
+    info: ['tag-info', '📚 Info'],
+  };
+  const [cls, label] = map[type] || ['tag-info', type];
+  return `<span class="tag-badge ${cls}">${label}</span>`;
+}
+
+function renderCard(item, query) {
+  const q = query || '';
+  return `
+    <div class="card" data-id="${item.id}">
+      <div class="card-header">
+        <div class="card-tag">
+          ${tagHTML(item.type)}
+          <span class="card-title">${highlight(item.title, q)}</span>
+        </div>
+        <span class="card-chevron">▾</span>
+      </div>
+      <div class="card-body">
+        <p>${highlight(item.content, q)}</p>
+        ${item.note ? `<p class="note">💡 ${item.note}</p>` : ''}
+        <button class="copy-btn" data-copy="${encodeURIComponent(item.content)}">Copy response</button>
+      </div>
+    </div>
+  `;
+}
+
+function attachListeners() {
+  // Toggle cards
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const card = header.closest('.card');
+      card.classList.toggle('open');
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const text = decodeURIComponent(btn.dataset.copy);
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✓ Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy response';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    });
+  });
+
+  // Auto-open single result
+  const cards = document.querySelectorAll('.card');
+  if (cards.length === 1) cards[0].classList.add('open');
+}
+
+// ── Tab listeners ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTab = tab.dataset.tab;
+    render();
+  });
+});
+
+// ── Search ──
+const searchEl = document.getElementById('search');
+const clearBtn = document.getElementById('search-clear');
+
+searchEl.addEventListener('input', () => {
+  searchQuery = searchEl.value;
+  clearBtn.style.display = searchQuery ? 'block' : 'none';
+  render();
+});
+
+clearBtn.addEventListener('click', () => {
+  searchEl.value = '';
+  searchQuery = '';
+  clearBtn.style.display = 'none';
+  searchEl.focus();
+  render();
+});
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>
